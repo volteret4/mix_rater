@@ -4,7 +4,7 @@ import os
 import sqlite3
 import subprocess
 from pathlib import Path
-from mutagen import File as AudioFile
+from mutagen import File as AudioFile, MutagenError
 
 DB = os.environ.get("MUSIC_RATER_DB", os.path.expanduser("~/Scripts/dbs/music_rater.db"))
 
@@ -88,11 +88,20 @@ def scan(root):
 
     exts = {".flac", ".mp3", ".ogg", ".wav", ".m4a"}
 
+    ilegibles = []
+
     for f in Path(root).rglob("*"):
         if f.suffix.lower() not in exts:
             continue
 
-        m = meta(f)
+        # Un fichero corrupto (p. ej. un mp3 sin trama MPEG) no debe tumbar
+        # todo el scan: se salta y se lista al final. Solo MutagenError; los
+        # OSError (NFS caído, permisos) siguen abortando, que son de verdad.
+        try:
+            m = meta(f)
+        except MutagenError:
+            ilegibles.append(f)
+            continue
 
         cur.execute("""
         INSERT OR IGNORE INTO tracks
@@ -113,6 +122,12 @@ def scan(root):
 
     c.commit()
     c.close()
+
+    # Sin palabras como "error" o "falló": ofelia-avisos las toma por fallos.
+    if ilegibles:
+        print(f"{len(ilegibles)} fichero(s) omitido(s), metadatos ilegibles (¿corruptos?):")
+        for f in ilegibles:
+            print(f"  {f}")
 
 
 # ---------------- PLAY ----------------
