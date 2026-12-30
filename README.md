@@ -4,6 +4,8 @@ Parte de [tumtumpa](https://github.com/volteret4/tumtumpa-web). Puntúa cada tem
 carpeta de mezclas en 12 dimensiones (alegre/melancólica, relajada/enérgica…) y busca
 después temas parecidos por similitud entre esos vectores.
 
+**[Instalación](#instalación)** · **[Uso](#uso)** · [Documentación](https://volteret4.github.io/docs/proyectos/mix_rater/)
+
 [Demo con datos reales](https://volteret4.github.io/tumtumpa-web/demo/rater/)
 
 - **Web** (`web/app.py`): puntuar, recomendaciones al azar o por vector, estadísticas.
@@ -11,7 +13,7 @@ después temas parecidos por similitud entre esos vectores.
 
 ## Instalación
 
-Con el instalador de tumtumpa (módulo `mix_rater`), o a mano:
+Con el instalador de tumtumpa (módulo `mix_rater`), con Docker Compose (más abajo) o a mano:
 
 ```bash
 pip install -r requirements.txt
@@ -27,19 +29,29 @@ python web/app.py --host 0.0.0.0 --port 5001
 
 Configuración en `.env` (ver `.env.example`). La base de datos es un SQLite que se crea solo.
 
-## Instalación con Docker Compose
+### Con Docker Compose
 
 ```bash
-cp .env.example .env
+git clone https://github.com/volteret4/mix_rater.git && cd mix_rater && cp .env.example .env
 ```
 
-Rellena `.env` (credenciales y carpetas de tu equipo) y arranca:
+En `.env`, pon en `MUSICA` la carpeta que quieres puntuar, y arranca:
 
 ```bash
 docker compose up -d --build
 ```
 
+Se abre en <http://localhost:5021>.
+
 Los datos que genera (bases, cachés) se quedan en esta misma carpeta, fuera de git.
+
+## Uso
+
+Abre la web, escucha un tema y puntúalo en las 12 dimensiones. Con unos cuantos puntuados, las recomendaciones sacan temas parecidos, al azar o según el vector que elijas. La carpeta se vuelve a escanear cada noche; para hacerlo ahora:
+
+```bash
+docker compose exec mix-rater python3 music_rater.py scan /music
+```
 
 ## Actualizaciones automáticas
 
